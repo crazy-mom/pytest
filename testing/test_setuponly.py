@@ -122,11 +122,12 @@ def test_show_fixtures_with_autouse(pytester: Pytester, mode) -> None:
 
     result.stdout.fnmatch_lines(
         [
-            "SETUP    S arg_session*",
+            "SETUP    S arg_session ?autouse?*",
             "*SETUP    F arg_function*",
             "*test_arg1 (fixtures used: arg_function, arg_session)*",
         ]
     )
+    result.stdout.no_fnmatch_line("*SETUP    F arg_function ?autouse?*")
 
 
 def test_show_fixtures_with_parameters(pytester: Pytester, mode) -> None:

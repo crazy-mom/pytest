@@ -77,6 +77,9 @@ def _show_fixture_action(
     scopename = fixturedef.scope[0].upper()
     tw.write(f"{msg:<8} {scopename} {fixturedef.argname}")
 
+    if fixturedef._autouse:
+        tw.write(" [autouse]", light=True)
+
     if msg == "SETUP":
         deps = sorted(arg for arg in fixturedef.argnames if arg != "request")
         if deps:

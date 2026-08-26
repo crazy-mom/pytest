@@ -38,6 +38,37 @@ def test_fixtures_in_module(pytester: Pytester) -> None:
     result.stdout.no_fnmatch_line("*_arg0*")
 
 
+def test_fixtures_in_module_with_autouse(pytester: Pytester) -> None:
+    p = pytester.makepyfile(
+        '''
+        import pytest
+        @pytest.fixture
+        def arg1():
+            """arg1 docstring"""
+        @pytest.fixture(autouse=True)
+        def arg2():
+            """arg2 docstring"""
+        def test_arg1(arg1):
+            pass
+    '''
+    )
+
+    result = pytester.runpytest("--fixtures-per-test", p)
+    assert result.ret == 0
+
+    result.stdout.fnmatch_lines(
+        [
+            "*fixtures used by test_arg1*",
+            "*(test_fixtures_in_module_with_autouse.py:9)*",
+            "arg1 -- test_fixtures_in_module_with_autouse.py:3",
+            "    arg1 docstring",
+            "arg2 ?autouse? -- test_fixtures_in_module_with_autouse.py:6",
+            "    arg2 docstring",
+        ]
+    )
+    result.stdout.no_fnmatch_line("arg1 ?autouse?*")
+
+
 def test_fixtures_in_conftest(pytester: Pytester) -> None:
     pytester.makeconftest(
         '''
