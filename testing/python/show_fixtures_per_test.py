@@ -256,6 +256,43 @@ def test_verbose_include_multiline_docstring(pytester: Pytester) -> None:
     )
 
 
+def test_should_label_autouse_fixtures(pytester: Pytester) -> None:
+    """Autouse fixtures are visually distinguished from explicitly requested
+    ones, regardless of whether they come from the test module or a
+    conftest.py (#3)."""
+    pytester.makeconftest(
+        '''
+        import pytest
+        @pytest.fixture(autouse=True)
+        def autoarg():
+            """autoarg docstring"""
+        '''
+    )
+    p = pytester.makepyfile(
+        '''
+        import pytest
+        @pytest.fixture
+        def arg1():
+            """arg1 docstring"""
+        def test_arg1(arg1):
+            pass
+    '''
+    )
+
+    result = pytester.runpytest("--fixtures-per-test", p)
+    assert result.ret == 0
+
+    result.stdout.fnmatch_lines(
+        [
+            "*fixtures used by test_arg1*",
+            "arg1 -- test_should_label_autouse_fixtures.py:3",
+            "    arg1 docstring",
+            "autoarg [[]autouse[]] -- conftest.py:3",
+            "    autoarg docstring",
+        ]
+    )
+
+
 def test_should_not_show_direct_param_fixtures(pytester: Pytester) -> None:
     """A direct-param fixture is a helper fixture created as an implementation
     detail of direct parametrization.

@@ -74,16 +74,27 @@ def _show_fixture_action(
     scope_indent = list(reversed(Scope)).index(fixturedef._scope)
     tw.write(" " * 2 * scope_indent)
 
+    # Dim autouse fixtures to visually distinguish them from ones that were
+    # explicitly requested, since users are often surprised to see them show
+    # up (they're usually pulled in by a plugin or a conftest.py).
+    is_autouse = fixturedef._autouse
     scopename = fixturedef.scope[0].upper()
-    tw.write(f"{msg:<8} {scopename} {fixturedef.argname}")
+    tw.write(f"{msg:<8} {scopename} {fixturedef.argname}", light=is_autouse)
 
     if msg == "SETUP":
         deps = sorted(arg for arg in fixturedef.argnames if arg != "request")
         if deps:
-            tw.write(" (fixtures used: {})".format(", ".join(deps)))
+            tw.write(
+                " (fixtures used: {})".format(", ".join(deps)), light=is_autouse
+            )
 
     if hasattr(fixturedef, "cached_param"):
-        tw.write(f"[{saferepr(fixturedef.cached_param, maxsize=42)}]")
+        tw.write(
+            f"[{saferepr(fixturedef.cached_param, maxsize=42)}]", light=is_autouse
+        )
+
+    if is_autouse:
+        tw.write(" [autouse]", light=True)
 
     tw.flush()
 

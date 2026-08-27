@@ -1,0 +1,1 @@
+Autouse fixtures are now labelled with ``[autouse]`` (and dimmed, on terminals that support it) in ``--setup-show`` and ``--fixtures-per-test`` output, making it clear when a fixture was applied automatically rather than explicitly requested by the test.
