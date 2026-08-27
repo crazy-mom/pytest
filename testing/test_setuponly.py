@@ -122,11 +122,38 @@ def test_show_fixtures_with_autouse(pytester: Pytester, mode) -> None:
 
     result.stdout.fnmatch_lines(
         [
-            "SETUP    S arg_session*",
+            "SETUP    S arg_session*[[]autouse[]]*",
             "*SETUP    F arg_function*",
             "*test_arg1 (fixtures used: arg_function, arg_session)*",
         ]
     )
+    # The non-autouse fixture must not be labelled as such.
+    result.stdout.no_fnmatch_line("*SETUP    F arg_function*[[]autouse[]]*")
+
+
+def test_show_fixtures_with_autouse_from_conftest(pytester: Pytester, mode) -> None:
+    """Autouse fixtures are labelled the same way whether they come from a
+    conftest.py or a plugin (both register through the same mechanism), and
+    from a test module (#3)."""
+    pytester.makeconftest(
+        '''
+        import pytest
+        @pytest.fixture(autouse=True)
+        def arg_conftest():
+            """autouse fixture from conftest.py"""
+        '''
+    )
+    p = pytester.makepyfile(
+        '''
+        def test_arg1():
+            pass
+    '''
+    )
+
+    result = pytester.runpytest(mode, p)
+    assert result.ret == 0
+
+    result.stdout.fnmatch_lines(["*SETUP    F arg_conftest*[[]autouse[]]*"])
 
 
 def test_show_fixtures_with_parameters(pytester: Pytester, mode) -> None:
